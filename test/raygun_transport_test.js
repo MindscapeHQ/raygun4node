@@ -114,3 +114,27 @@ test("oversized batches do not expose report contents in logs or errors", (t) =>
   t.notMatch(logs.join("\n"), secret);
   t.end();
 });
+
+test("batch transport schedules sending using the configured interval", (t) => {
+  const { RaygunBatchTransport } = require("../lib/raygun.batch");
+  const transport = new RaygunBatchTransport({
+    interval: 2500,
+    httpOptions: {},
+  });
+  t.teardown(() => transport.stopProcessing());
+
+  const originalSetTimeout = globalThis.setTimeout;
+  const delays = [];
+  globalThis.setTimeout = (callback, delay, ...args) => {
+    delays.push(delay);
+    return originalSetTimeout(callback, delay, ...args);
+  };
+  try {
+    transport.send({ message: "{}" });
+  } finally {
+    globalThis.setTimeout = originalSetTimeout;
+  }
+
+  t.same(delays, [2500]);
+  t.end();
+});
