@@ -57,7 +57,7 @@ export class RaygunBatchTransport {
     const promise = this.onIncomingMessage(options.message);
 
     if (!this.timerId) {
-      this.timerId = setTimeout(() => this.processBatch(), 1000);
+      this.timerId = setTimeout(() => this.processBatch(), this.interval);
     }
 
     return promise;
