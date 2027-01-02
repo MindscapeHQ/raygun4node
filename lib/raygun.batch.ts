@@ -117,6 +117,11 @@ export class RaygunBatchTransport {
   }
 
   private processBatch() {
+    if (this.batchState.messages.length === 0) {
+      this.stopProcessing();
+      return;
+    }
+
     const payload = this.batchState.messages
       .map((m) => m.serializedMessage)
       .join(",");
